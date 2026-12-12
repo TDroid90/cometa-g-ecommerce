@@ -216,6 +216,9 @@ export function Footer({ sections }: { sections: LayoutSection[] }) {
           </p>
         </div>
       </div>
+      <p className="border-t border-comet-border px-4 py-4 text-center text-xs text-zinc-500">
+        Un producto de <a href="https://alsema.world" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">ALSEMA</a> · Derechos registrados <a href="https://alsema.world" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">alsema.world</a> · <a href="mailto:hola@alsema.world?subject=%5Bcometag.store%5D%20Contacto" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">hola@alsema.world</a>
+      </p>
     </footer>
   );
 }
