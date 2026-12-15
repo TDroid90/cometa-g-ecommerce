@@ -89,16 +89,6 @@ export const seedLayout: LayoutSection[] = [
     taxonomies_filter: "destacado"
   },
   {
-    section_id: "texto-admin",
-    area: "body",
-    section_type: "text_block",
-    title: "Contenido editable desde Sheets",
-    text: "Orden, visibilidad, textos, colores, banners, grillas, categorias y filtros salen de la hoja LAYOUT. Productos, precios, stock y preventas salen de PRODUCTOS.",
-    order: 50,
-    visible: true,
-    layout_variant: "compact"
-  },
-  {
     section_id: "footer-links",
     area: "footer",
     section_type: "footer_links",
