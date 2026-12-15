@@ -117,7 +117,7 @@ PAYWAY_SITE_ID=tu_site_id
 PAYWAY_TEMPLATE_ID=1
 PAYWAY_PAYMENT_METHOD_ID=1
 PAYWAY_3DS=true
-NEXT_PUBLIC_SITE_URL=https://www.cometag.store
+NEXT_PUBLIC_SITE_URL=https://www.cometag.tech
 ```
 
 Usa `PAYWAY_ENVIRONMENT=developer` para sandbox y `PAYWAY_ENVIRONMENT=production` para cobros reales.

@@ -272,7 +272,7 @@ export async function POST(request: NextRequest) {
   const origin =
     request.headers.get("origin") ||
     process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://www.cometag.store";
+    "https://www.cometag.tech";
 
   const args = {
     id: orderId,

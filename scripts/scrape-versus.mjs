@@ -13,7 +13,7 @@ const dryRun = Boolean(args["dry-run"]);
 const limit = Number(args.limit || 25);
 const category = String(args.category || "").toLowerCase();
 const onlyMissing = Boolean(args["only-missing"]);
-const productsApi = String(args.productsApi || process.env.COMETA_PRODUCTS_API || "https://www.cometag.store/api/productos");
+const productsApi = String(args.productsApi || process.env.COMETA_PRODUCTS_API || "https://www.cometag.tech/api/productos");
 const delayMs = Number(args.delay || 1200);
 
 function parseArgs(argv) {

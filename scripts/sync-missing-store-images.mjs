@@ -4,7 +4,7 @@ import path from "node:path";
 import sharp from "sharp";
 
 const ROOT = process.cwd();
-const STORE_URL = process.env.STORE_PRODUCTS_URL || "https://www.cometag.store/productos";
+const STORE_URL = process.env.STORE_PRODUCTS_URL || "https://www.cometag.tech/productos";
 const SPREADSHEET_ID = process.env.GOOGLE_SHEETS_PRODUCTOS_ID || "16OubRGr4OtQgo1g5s6xho-H2-yEGEUfB4eywUJ2YjTY";
 const PRODUCTS_SHEET = "PRODUCTOS";
 const PROVIDER_SHEET = "FULL_CATALOGO";
