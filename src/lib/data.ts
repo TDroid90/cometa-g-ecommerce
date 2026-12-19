@@ -3,48 +3,102 @@ import { generateDemoProducts } from "@/lib/demoProducts";
 import { seedLayout, seedProducts } from "@/lib/seedData";
 import { CategoryMenuItem, LayoutSection, Product, ProductFilters } from "@/lib/types";
 
+// Cada render leia Sheets entero (~2000 filas) 3 veces: layout, menu y pagina. Con esto se lee una vez cada 2 min por instancia.
+// Si Sheets falla se sigue sirviendo la ultima lectura buena en vez del catalogo demo.
+const CATALOG_TTL_MS = 120_000;
+
+function memo<T>(load: () => Promise<T>): () => Promise<T> {
+  let value: T | undefined;
+  let expires = 0;
+  let pending: Promise<T> | null = null;
+  return async () => {
+    if (value !== undefined && Date.now() < expires) return value;
+    pending ??= load()
+      .then((result) => {
+        value = result;
+        expires = Date.now() + CATALOG_TTL_MS;
+        return result;
+      })
+      .finally(() => {
+        pending = null;
+      });
+    try {
+      return await pending;
+    } catch (error) {
+      if (value !== undefined) return value;
+      throw error;
+    }
+  };
+}
+
+async function loadLayoutSections(): Promise<LayoutSection[]> {
+  const sheetLayout = await readLayoutFromGoogleSheets();
+  return (sheetLayout?.length ? sheetLayout : seedLayout)
+    .filter((section) => section.visible)
+    .sort((a, b) => a.order - b.order);
+}
+
+const cachedLayoutSections = memo(loadLayoutSections);
+
 export async function getLayoutSections(): Promise<LayoutSection[]> {
   try {
-    const sheetLayout = await readLayoutFromGoogleSheets();
-    return (sheetLayout?.length ? sheetLayout : seedLayout)
-      .filter((section) => section.visible)
-      .sort((a, b) => a.order - b.order);
+    return await cachedLayoutSections();
   } catch (error) {
     console.error(error);
     return seedLayout.filter((section) => section.visible).sort((a, b) => a.order - b.order);
   }
 }
 
+async function loadProducts(): Promise<Product[]> {
+  const [sheetProducts, menuItems] = await Promise.all([
+    readProductsFromGoogleSheets(),
+    readCategoryMenuFromGoogleSheets().catch(() => null)
+  ]);
+  const baseProducts = sheetProducts?.length ? sheetProducts : seedProducts;
+  const visibleProducts = baseProducts
+    .filter(
+      (product) =>
+        product.visible &&
+        isProductTaxonomyVisible(product, menuItems) &&
+        !isProductHiddenFromStore(product)
+    )
+    .sort((a, b) => a.orden - b.orden);
+
+  if (visibleProducts.length >= 100) return visibleProducts;
+
+  return [...visibleProducts, ...generateDemoProducts(visibleProducts, 100)].sort(
+    (a, b) => a.orden - b.orden
+  );
+}
+
+function fallbackProducts(): Product[] {
+  const visibleProducts = seedProducts
+    .filter((product) => product.visible && !isProductHiddenFromStore(product))
+    .sort((a, b) => a.orden - b.orden);
+
+  return [...visibleProducts, ...generateDemoProducts(visibleProducts, 100)].sort(
+    (a, b) => a.orden - b.orden
+  );
+}
+
+const cachedProducts = memo(loadProducts);
+
 export async function getProducts(): Promise<Product[]> {
   try {
-    const [sheetProducts, menuItems] = await Promise.all([
-      readProductsFromGoogleSheets(),
-      readCategoryMenuFromGoogleSheets().catch(() => null)
-    ]);
-    const baseProducts = sheetProducts?.length ? sheetProducts : seedProducts;
-    const visibleProducts = baseProducts
-      .filter(
-        (product) =>
-          product.visible &&
-          isProductTaxonomyVisible(product, menuItems) &&
-          !isProductHiddenFromStore(product)
-      )
-      .sort((a, b) => a.orden - b.orden);
-
-    if (visibleProducts.length >= 100) return visibleProducts;
-
-    return [...visibleProducts, ...generateDemoProducts(visibleProducts, 100)].sort(
-      (a, b) => a.orden - b.orden
-    );
+    return await cachedProducts();
   } catch (error) {
     console.error(error);
-    const visibleProducts = seedProducts
-      .filter((product) => product.visible && !isProductHiddenFromStore(product))
-      .sort((a, b) => a.orden - b.orden);
+    return fallbackProducts();
+  }
+}
 
-    return [...visibleProducts, ...generateDemoProducts(visibleProducts, 100)].sort(
-      (a, b) => a.orden - b.orden
-    );
+// Sin cache: el checkout cobra con el precio del momento.
+export async function getProductsFresh(): Promise<Product[]> {
+  try {
+    return await loadProducts();
+  } catch (error) {
+    console.error(error);
+    return fallbackProducts();
   }
 }
 
@@ -107,8 +161,8 @@ export function formatStockQuantity(stock: number, noun = "unidades"): string {
   return `${Math.max(0, stock)} ${noun}`;
 }
 
-export async function getCategoryMenu(): Promise<CategoryMenuItem[]> {
-  try {
+async function loadCategoryMenu(): Promise<CategoryMenuItem[]> {
+  {
     const [items, products] = await Promise.all([readCategoryMenuFromGoogleSheets(), getProducts()]);
     const visibleProducts = products.filter((product) => product.visible && product.stock > 1);
     const counts = new Map<string, number>();
@@ -178,6 +232,14 @@ export async function getCategoryMenu(): Promise<CategoryMenuItem[]> {
     return [...sheetItems, ...dynamicBrandItems].sort(
       (a, b) => a.orden - b.orden || a.categoria.localeCompare(b.categoria) || a.subcategoria.localeCompare(b.subcategoria)
     );
+  }
+}
+
+const cachedCategoryMenu = memo(loadCategoryMenu);
+
+export async function getCategoryMenu(): Promise<CategoryMenuItem[]> {
+  try {
+    return await cachedCategoryMenu();
   } catch (error) {
     console.error(error);
     return [];

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getProducts, productPrice } from "@/lib/data";
+import { getProductsFresh, productPrice } from "@/lib/data";
 import { effectiveInterestRate, financedTotal, getPaymentPlan } from "@/lib/financing";
 import { appendPendingSale, createOrderId, extractPaywayPaymentId } from "@/lib/sales";
 import { getUserProfile } from "@/lib/users";
@@ -225,7 +225,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: "empty_cart" }, { status: 400 });
   }
 
-  const products = await getProducts();
+  const products = await getProductsFresh();
   const saleProducts: Array<{
     id: string;
     sku?: string;
