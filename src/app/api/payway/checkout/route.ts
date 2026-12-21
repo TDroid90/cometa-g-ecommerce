@@ -182,6 +182,11 @@ async function paywayCheckout(args: Record<string, unknown>) {
 }
 
 export async function POST(request: NextRequest) {
+  // Pagos desactivados salvo PAYMENTS_ENABLED=true: no se crea ningun checkout de Payway.
+  if (process.env.PAYMENTS_ENABLED !== "true") {
+    return NextResponse.json({ ok: false, message: "Los pagos online estan desactivados temporalmente." }, { status: 503 });
+  }
+
   const site = requiredEnv("PAYWAY_SITE_ID");
   const publicKey = requiredEnv("PAYWAY_PUBLIC_API_KEY");
 

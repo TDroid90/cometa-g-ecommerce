@@ -6,6 +6,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  // Pagos desactivados salvo PAYMENTS_ENABLED=true: se rechaza cualquier notificacion de Payway.
+  if (process.env.PAYMENTS_ENABLED !== "true") {
+    return NextResponse.json({ ok: false }, { status: 410 });
+  }
+
   const payload = await request.json().catch(() => ({}));
 
   const data = payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};

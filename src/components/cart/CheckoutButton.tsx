@@ -252,11 +252,14 @@ export function CheckoutButton({ items }: { items: CartItem[] }) {
 
       <button
         onClick={startCheckout}
-        disabled={loading || !user || !user.profile_complete}
-        className="h-12 w-full rounded-md comet-gradient text-sm font-black text-white transition hover:brightness-110 disabled:cursor-wait disabled:opacity-70"
+        disabled={process.env.NEXT_PUBLIC_PAYMENTS_ENABLED !== "true" || loading || !user || !user.profile_complete}
+        className="h-12 w-full rounded-md comet-gradient text-sm font-black text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
       >
-        {loading ? "Creando checkout..." : "Pagar"}
+        Pagos no disponibles
       </button>
+      <p className="mt-3 text-xs leading-5 text-zinc-400">
+        Los pagos online est&aacute;n desactivados por el momento.
+      </p>
       {message && <p className="mt-3 text-xs leading-5 text-comet-fuchsia">{message}</p>}
     </div>
   );

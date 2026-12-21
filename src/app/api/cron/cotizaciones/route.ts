@@ -187,6 +187,10 @@ async function updateRatesInSheet(rates: Record<string, number>) {
 }
 
 export async function GET(request: Request) {
+  // Actualizacion de catalogo desactivada salvo CATALOG_UPDATES_ENABLED=true: no escribe en la Sheet.
+  if (process.env.CATALOG_UPDATES_ENABLED !== "true") {
+    return NextResponse.json({ ok: false, disabled: true }, { status: 503 });
+  }
   const configuredSecret = clean(process.env.CRON_SECRET);
   const authorization = request.headers.get("authorization") || "";
   if (configuredSecret && authorization !== `Bearer ${configuredSecret}`) {
