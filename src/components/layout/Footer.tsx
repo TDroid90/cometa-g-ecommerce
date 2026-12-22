@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Instagram, MessageCircle, Send, Facebook, Phone } from "lucide-react";
+import { Instagram, MessageCircle, Send, Phone } from "lucide-react";
 import { LayoutSection } from "@/lib/types";
 
 function parseLinks(text?: string): Array<{ label: string; href: string }> {
@@ -88,7 +88,6 @@ export function Footer({ sections }: { sections: LayoutSection[] }) {
   const usefulLinks = defaultUsefulLinks;
   const commerceLinks = defaultCommerceLinks;
   const socialLinks = parseLinks(socialSection?.text);
-  const facebookUrl = socialLinks.find((link) => link.label.toLowerCase().includes("facebook"))?.href || "https://www.facebook.com/cometagtdf";
   const instagramUrl = socialLinks.find((link) => link.label.toLowerCase().includes("instagram"))?.href || "https://www.instagram.com/cometagtdf";
   const tiktokUrl = socialLinks.find((link) => link.label.toLowerCase().includes("tiktok"))?.href || "#";
   const paymentMethods = (paymentsSection?.text || "cabal,visa,master,naranja,mipyme,qr,cripto,amex")
@@ -135,7 +134,6 @@ export function Footer({ sections }: { sections: LayoutSection[] }) {
           <div className="mt-6 flex flex-wrap justify-center gap-3 lg:justify-start">
             {[
               { label: "WhatsApp solo mensajes", href: "https://wa.me/5492964696717?text=Hola%20COMETA%20G,%20quiero%20hacer%20una%20consulta" },
-              { label: "Facebook @cometagtdf", href: facebookUrl },
               ...(tiktokUrl && tiktokUrl !== "#" ? [{ label: "TikTok", href: tiktokUrl }] : []),
               { label: "Instagram @cometagtdf", href: instagramUrl },
               ...socialLinks.filter((link) => {
@@ -155,8 +153,6 @@ export function Footer({ sections }: { sections: LayoutSection[] }) {
               if (lowerLabel.includes("whatsapp")) {
                 icon = <MessageCircle size={18} />;
                 colorClass = "text-emerald-400 hover:border-emerald-400";
-              } else if (lowerLabel.includes("facebook")) {
-                icon = <Facebook size={18} />;
               } else if (lowerLabel.includes("instagram")) {
                 icon = <Instagram size={18} />;
               } else if (lowerLabel.includes("teléfono") || lowerLabel.includes("telefono")) {

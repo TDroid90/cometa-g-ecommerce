@@ -111,7 +111,7 @@ export const seedLayout: LayoutSection[] = [
     area: "footer",
     section_type: "text_block",
     title: "Seguinos",
-    text: "Facebook|https://facebook.com/cometagtdf,Instagram|https://instagram.com/cometagtdf,WhatsApp|https://chat.whatsapp.com/LDDsBEP7m8o7SACH119jKh",
+    text: "Instagram|https://instagram.com/cometagtdf,WhatsApp|https://chat.whatsapp.com/LDDsBEP7m8o7SACH119jKh",
     order: 110,
     visible: true,
     layout_variant: "footer_social"
