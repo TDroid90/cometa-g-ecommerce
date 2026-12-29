@@ -7,7 +7,8 @@ import { WishlistProvider } from "@/components/wishlist/WishlistProvider";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import "./globals.css";
 
-export const dynamic = "force-dynamic";
+// Sin force-dynamic: el HTML se regenera cada 15 min en vez de en cada visita.
+export const revalidate = 900;
 
 export const metadata: Metadata = {
   title: "COMETA G - Computacion Gamer",

@@ -9,8 +9,7 @@ import { getProductBySlugWithTechData } from "@/lib/techData";
 import { Product, ProductTechSpecs } from "@/lib/types";
 import { displayProductName } from "@/lib/productNames";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 900;
 
 function seededValue(seed: string) {
   return Array.from(seed).reduce((sum, char) => sum + char.charCodeAt(0), 0);
